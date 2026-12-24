@@ -2,10 +2,32 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const line =
-  "Scatter grated Parmesan in a hot nonstick pan, crack one egg onto it, and cook until the cheese crisps into a salty skirt beneath a jammy yolk.";
+  "Scatter finely grated Parmesan thinly in a nonstick pan over medium heat, crack one egg on top, and cook 3 minutes for a lacy-gold, salty skirt and a still-jammy yolk.";
 
-if (line.includes("\n") || line.includes("\r") || line.length > 179) {
-  console.error(`Invalid entry: expected one line of at most 179 characters, got ${line.length}.`);
+// Bounty rules: plain text, one line, under 180 characters, no URL or
+// hashtag, and exactly one egg upgraded by a single addition/trick.
+const violations: string[] = [];
+if (line.length === 0 || line !== line.trim()) {
+  violations.push("entry must be non-empty with no leading/trailing whitespace");
+}
+if (line.length > 179) {
+  violations.push(`entry is ${line.length} characters, over the 179-character limit`);
+}
+if (/[\r\n]/.test(line)) {
+  violations.push("entry must be a single line");
+}
+if (/https?:\/\/|www\./i.test(line)) {
+  violations.push("entry must not contain a URL");
+}
+if (/#\w/.test(line)) {
+  violations.push("entry must not contain a hashtag");
+}
+if ((line.match(/\begg\b/gi) ?? []).length !== 1) {
+  violations.push("entry must mention exactly one egg");
+}
+
+if (violations.length > 0) {
+  console.error(`Invalid entry:\n- ${violations.join("\n- ")}`);
   process.exit(1);
 }
 
